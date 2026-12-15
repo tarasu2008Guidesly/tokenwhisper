@@ -1,10 +1,11 @@
 ---
-description: Show TokenWhisper token savings, note counts, and session metrics
+description: Show TokenWhisper note counts, trust ratings, and estimated token savings
 ---
 
 # /tokenwhisper:stats
 
-Read `.tokenwhisper/.savings.json`, `.tokenwhisper/.ratings.json`, and note files in `.tokenwhisper/`:
-1. Summarize total active notes by category (`commands`, `rules`, `errors`, `decisions`, `howto`).
-2. Show tokens saved this session and all-time from `.savings.json` (split between recall savings and Bash firewall savings when available).
-3. List the top 3 highest-value notes and any notes flagged `dead_end`.
+Summarize the current project's `.tokenwhisper/` memory health:
+
+1. Count Markdown note files across `commands`, `rules`, `errors`, `decisions`, and `howto`.
+2. Read `.tokenwhisper/.ratings.json` and `.tokenwhisper/.savings.json` if present.
+3. Output a concise Markdown summary showing active notes per category, trusted notes, any `dead_end` notes needing review, and cumulative estimated token savings.

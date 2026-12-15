@@ -1,56 +1,35 @@
-# TokenWhisper v0.3.0 — Native Claude Code Plugin (Whisper Studio)
+# TokenWhisper — Local Project Memory Plugin for Claude
 
-Local-first 3-tool MCP memory server (`.mcp.json`), **PostToolUse Bash output firewall** (`hooks/hooks.json`), **prompt-cache-safe Super Brain**, **native slash commands** (`/tokenwhisper:brief`, `/tokenwhisper:stats`, `/tokenwhisper:tidy`, `/tokenwhisper:bench`), **SHA-256 disk-cached Ollama embeddings**, and **Claude Code cache-hit statusLine**.
-Part of [Whisper Studio](https://whisperstudio.pro) alongside GhostCoder, testwhisper, and SpecWhisper.
+TokenWhisper helps Claude avoid repeatedly re-reading large repository files and verbose test logs by organizing verified project knowledge inside a compact `.tokenwhisper/` folder.
 
-## Install as a Native Claude Code Plugin (Node 18+)
+Built by [Whisper Studio](https://whisperstudio.pro).
 
-### Option 1 — Install from GitHub Marketplace
-```bash
-/plugin marketplace add tarasu2008Guidesly/tokenwhisper
-/plugin install tokenwhisper@whisperstudio
+## What Is Included
+
+### Skills
+- **tokenwhisper** (`skills/tokenwhisper/SKILL.md`) — Guides Claude to check `.tokenwhisper/index.md` first, read only the matching saved note, record verified fixes cleanly without secrets, and track note reliability.
+- **log-firewall** (`skills/log-firewall/SKILL.md`) — Guides Claude to isolate the first root-cause failure in verbose test or CI output, skip repetitive retry traces, and capture resolved fixes in `.tokenwhisper/errors/`.
+
+### Slash Commands
+- `/tokenwhisper:brief` — Initialize or refresh `.tokenwhisper/index.md` under token budget.
+- `/tokenwhisper:recall` — Look up a topic in `.tokenwhisper/` before scanning raw files.
+- `/tokenwhisper:save` — Save a verified command, rule, error fix, decision, or how-to note.
+- `/tokenwhisper:stats` — Summarize note counts, trust ratings, and estimated token savings.
+- `/tokenwhisper:tidy` — Audit `.tokenwhisper/` for stale, duplicate, or `dead_end` notes.
+- `/tokenwhisper:bench` — Output a Markdown token-savings table from current `.tokenwhisper/` notes.
+
+## Folder Structure Created in Your Project
+
+```text
+.tokenwhisper/
+  index.md        # Compact Super Brain map (under 1,500 tokens)
+  commands/       # Verified build, test, and workflow commands
+  rules/          # Project architecture and coding conventions
+  errors/         # Known failures and confirmed root-cause fixes
+  decisions/      # Architectural decisions and rationale
+  howto/          # Step-by-step setup and troubleshooting guides
 ```
 
-### Option 2 — Install from Local Folder
-Unzip this package (for example to `F:\tokenwhisper`), then run inside Claude Code:
-```bash
-/plugin marketplace add F:\tokenwhisper
-/plugin install tokenwhisper@whisperstudio
-```
+## License
 
-### Option 3 — Instant Single-Session Test (No Marketplace Needed)
-```bash
-claude --plugin-dir F:\tokenwhisper
-```
-
-### Live Status Bar with Prompt Cache-Hit %
-Add to your Claude Code user settings:
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "node F:\\tokenwhisper\\hooks\\statusline.mjs"
-  }
-}
-```
-
-## Included Slash Commands
-- `/tokenwhisper:brief` — Build or refresh `.tokenwhisper/index.md`
-- `/tokenwhisper:stats` — Show token savings & note metrics
-- `/tokenwhisper:tidy` — Audit stale, duplicate, or dead-end notes
-- `/tokenwhisper:bench` — Print reproducible benchmark table
-
-## Local Semantic Search (CPU-Friendly via Disk Cache)
-
-```bash
-ollama pull nomic-embed-text
-```
-
-Vectors are cached in `.tokenwhisper/.embeddings.json` by SHA-256 hash so unchanged notes are never re-embedded on recall.
-
-## Reproducible Benchmark & Whisper Studio Bridge
-
-```bash
-npx @whisperstudio/tokenwhisper bench
-npx @whisperstudio/tokenwhisper ingest --from=testwhisper --title="Healed checkout locator"
-```
+MIT License — see `LICENSE`.

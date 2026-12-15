@@ -1,11 +1,12 @@
 ---
-description: Refresh or initialize the project's .tokenwhisper/index.md Super Brain map
+description: Initialize or refresh the project .tokenwhisper/index.md Super Brain map under token budget
 ---
 
 # /tokenwhisper:brief
 
-Rebuild or initialize the local Super Brain map for the current repository:
-1. Check whether `.tokenwhisper/` exists; if not, create `.tokenwhisper/commands`, `rules`, `errors`, `decisions`, and `howto`.
-2. Scan existing notes and key project configs (`package.json`, test runner config, and `graphify-out/graph.json` if present).
-3. Save any missing high-value project commands or conventions via `save_note`, keeping `.tokenwhisper/index.md` under 1500 tokens.
-4. Report the active note count and current Super Brain token footprint.
+Initialize or rebuild the local Super Brain index for the current workspace:
+
+1. Check whether `.tokenwhisper/` exists. If not, create `.tokenwhisper/commands`, `.tokenwhisper/rules`, `.tokenwhisper/errors`, `.tokenwhisper/decisions`, and `.tokenwhisper/howto`.
+2. Inspect existing Markdown notes in `.tokenwhisper/` and key project documentation files to identify high-value commands, rules, and known error fixes.
+3. Write or refresh `.tokenwhisper/index.md` as a compact directory of one-line links grouped by category, keeping the full map under 1500 tokens.
+4. Report the active note count per category and the approximate token size of `.tokenwhisper/index.md`.

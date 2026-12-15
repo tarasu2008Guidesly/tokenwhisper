@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// TokenWhisper v0.3.0 Reproducible Benchmark Harness (npx tokenwhisper bench)
+// TokenWhisper v0.3.0 Reproducible Benchmark Harness (npx @whisperstudio/tokenwhisper bench)
 // Measures baseline vs TokenWhisper + PostToolUse Firewall + Graphify token spend for whisperstudio.pro proof.
 import fs from 'node:fs';
 import path from 'node:path';

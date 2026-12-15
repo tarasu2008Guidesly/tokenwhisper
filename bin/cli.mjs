@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // TokenWhisper v0.3.0 Universal CLI (zero MCP schema cost for admin commands)
 // Usage:
-//   npx tokenwhisper install --claude-code | --cursor | --vscode | --windsurf | --codex | --gemini-cli | --claude-desktop
-//   npx tokenwhisper bench
-//   npx tokenwhisper ingest --from=testwhisper|ghostcoder|specwhisper --title="..." --file="..."
+//   npx @whisperstudio/tokenwhisper install --claude-code | --cursor | --vscode | --windsurf | --codex | --gemini-cli | --claude-desktop
+//   npx @whisperstudio/tokenwhisper bench
+//   npx @whisperstudio/tokenwhisper ingest --from=testwhisper|ghostcoder|specwhisper --title="..."
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const [cmd = 'install', ...rest] = process.argv.slice(2);
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const serverPath = path.join(rootDir, 'mcp-server.mjs');
 const statusLinePath = path.join(rootDir, 'hooks', 'statusline.mjs');
 
@@ -63,10 +64,13 @@ if (targetFlag === '--cursor') {
 } else if (targetFlag === '--claude-desktop') {
   writeJson('claude_desktop_config.json', { mcpServers: { tokenwhisper: { command: 'node', args: [serverPath] } } });
 } else {
-  console.log('Install inside Claude Code:');
-  console.log('  /plugin marketplace add ' + rootDir);
+  console.log('Install inside Claude Code (Marketplace Plugin):');
+  console.log('  /plugin marketplace add tarasu2008Guidesly/tokenwhisper');
   console.log('  /plugin install tokenwhisper@whisperstudio');
   console.log('');
-  console.log('Optional: enable live cache-hit statusLine in ~/.claude/settings.json:');
+  console.log('Or test immediately in one session:');
+  console.log('  claude --plugin-dir "' + rootDir + '"');
+  console.log('');
+  console.log('Optional: enable live cache-hit statusLine in Claude settings:');
   console.log(JSON.stringify({ statusLine: { type: 'command', command: `node "${statusLinePath}"` } }, null, 2));
 }

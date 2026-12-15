@@ -13,6 +13,11 @@
     "start": "node ./mcp-server.mjs",
     "bench": "node ./bin/bench.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tarasu2008Guidesly/tokenwhisper.git"
+  },
+  "homepage": "https://whisperstudio.pro",
   "author": "Whisper Studio (https://whisperstudio.pro)",
   "license": "MIT"
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // TokenWhisper v0.3.0 Claude Code statusLine Script
-// Add to ~/.claude/settings.json: { "statusLine": { "type": "command", "command": "node F:\\tokenwhisper\\hooks\\statusline.mjs" } }
+// Add to Claude settings: { "statusLine": { "type": "command", "command": "node F:\\tokenwhisper\\hooks\\statusline.mjs" } }
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -26,7 +26,6 @@ process.stdin.on('end', () => {
     saved = s.sessionSaved || 0;
   } catch { /* ignore */ }
 
-  // Read Claude Code session usage + prompt cache hit rate from statusLine JSON or latest .jsonl turn
   const usage = ctx?.context_window?.current_usage || {};
   const inputTok = Number(usage.input_tokens || 0);
   const cacheRead = Number(usage.cache_read_input_tokens || 0);

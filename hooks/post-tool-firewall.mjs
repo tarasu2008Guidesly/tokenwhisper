@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // TokenWhisper v0.3.0 PostToolUse Bash Output Firewall
-// Condenses verbose Playwright/CI/build logs BEFORE Claude adds them to compounding chat history.
+// Condenses verbose Playwright/CI/build logs and logs savings to .tokenwhisper/.savings.json.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,7 +15,6 @@ process.stdin.on('end', () => {
     : payload?.tool_response?.stdout || '';
   if (!toolOutput || toolOutput.length < 600) process.exit(0);
 
-  // Strip ANSI escape codes, node_modules stack frames, passing test noise, and duplicate Retry blocks
   const clean = toolOutput.replace(/\u001b\[[0-9;]*m/g, '');
   const lines = clean.split('\n');
   const kept = [];
@@ -48,19 +47,26 @@ process.stdin.on('end', () => {
   const afterTok = Math.round(condensed.length / 3.8);
   const saved = beforeTok - afterTok;
 
-  // Only rewrite output when firewall achieves >= 25% real reduction
   if (saved > 0 && saved / beforeTok >= 0.25) {
     const savingsFile = path.resolve(process.cwd(), '.tokenwhisper', '.savings.json');
     try {
-      const stats = fs.existsSync(savingsFile) ? JSON.parse(fs.readFileSync(savingsFile, 'utf8')) : { sessionSaved: 0, totalSaved: 0, firewallSaved: 0 };
+      fs.mkdirSync(path.dirname(savingsFile), { recursive: true });
+      const stats = fs.existsSync(savingsFile)
+        ? JSON.parse(fs.readFileSync(savingsFile, 'utf8'))
+        : { sessionSaved: 0, totalSaved: 0, firewallSaved: 0 };
       stats.sessionSaved = (stats.sessionSaved || 0) + saved;
       stats.totalSaved = (stats.totalSaved || 0) + saved;
       stats.firewallSaved = (stats.firewallSaved || 0) + saved;
       fs.writeFileSync(savingsFile, JSON.stringify(stats, null, 2), 'utf8');
     } catch { /* ignore */ }
 
-    process.stdout.write(JSON.stringify({
-      updatedToolOutput: `[TokenWhisper Bash Firewall: ${beforeTok} -> ${afterTok} tok (-${Math.round((saved / beforeTok) * 100)}%)]\n${condensed}`,
-    }) + '\n');
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PostToolUse',
+          additionalContext: `[TokenWhisper Bash Firewall: condensed ${beforeTok} -> ${afterTok} tok (-${Math.round((saved / beforeTok) * 100)}%)]\n${condensed}`,
+        },
+      }) + '\n'
+    );
   }
 });

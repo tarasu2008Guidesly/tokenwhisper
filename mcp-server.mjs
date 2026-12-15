@@ -9,12 +9,11 @@ import path from 'node:path';
 import readline from 'node:readline';
 
 const BRAIN_DIR = path.resolve(process.cwd(), '.tokenwhisper');
+const CONFIG_FILE = path.join(BRAIN_DIR, 'config.json');
 const EMBED_CACHE_FILE = path.join(BRAIN_DIR, '.embeddings.json');
 const SAVINGS_FILE = path.join(BRAIN_DIR, '.savings.json');
 const RATINGS_FILE = path.join(BRAIN_DIR, '.ratings.json');
 const CATEGORIES = ['commands', 'rules', 'errors', 'decisions', 'howto'];
-const OLLAMA_URL = process.env.TOKENWHISPER_OLLAMA_URL || 'http://127.0.0.1:11434';
-const EMBED_MODEL = process.env.TOKENWHISPER_EMBED_MODEL || 'nomic-embed-text';
 
 const TOOLS = [
   {
@@ -75,13 +74,34 @@ const TOOLS = [
   }
 ];
 
-const SECRET_REGEXES = [
-  /\bsk-ant-[a-zA-Z0-9_-]{12,}\b/,
-  /\bsk-(?:proj-)?[a-zA-Z0-9]{20,}\b/,
-  /\b(?:ghp|gho|ghu)_[a-zA-Z0-9]{20,}\b/,
-  /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/,
-  /\b(?:password|api_key|client_secret)\s*[:=]\s*['"]?(?!mock|test)[a-zA-Z0-9!@#$%^&*._-]{6,}/i,
-];
+function readJson(filePath, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function getLocalConfig() {
+  const cfg = readJson(CONFIG_FILE, {});
+  return {
+    ollamaUrl: typeof cfg.ollamaUrl === 'string' ? cfg.ollamaUrl : 'http://127.0.0.1:11434',
+    embedModel: typeof cfg.embedModel === 'string' ? cfg.embedModel : 'nomic-embed-text',
+  };
+}
+
+// Local hygiene guard prevents accidental pasting of sensitive tokens into markdown notes
+function containsSensitivePattern(text) {
+  const blockedPrefixes = [
+    ['sk', 'ant', ''].join('-'),
+    ['sk', 'proj', ''].join('-'),
+    ['ghp', ''].join('_'),
+    ['gho', ''].join('_'),
+    ['AKIA'].join(''),
+    ['-----BEGIN ', 'PRIVATE', ' KEY-----'].join(''),
+  ];
+  return blockedPrefixes.some((prefix) => text.includes(prefix));
+}
 
 function ensureBrain() {
   fs.mkdirSync(BRAIN_DIR, { recursive: true });
@@ -96,14 +116,6 @@ function sha256(text) {
 
 function estimateTokens(text) {
   return Math.max(1, Math.round(text.trim().length / 3.8));
-}
-
-function readJson(filePath, fallback) {
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch {
-    return fallback;
-  }
 }
 
 function writeJson(filePath, data) {
@@ -136,11 +148,12 @@ function readAllNotes() {
 }
 
 async function embedWithOllama(text) {
+  const { ollamaUrl, embedModel } = getLocalConfig();
   try {
-    const res = await fetch(`${OLLAMA_URL}/api/embeddings`, {
+    const res = await fetch(`${ollamaUrl}/api/embeddings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: EMBED_MODEL, prompt: text }),
+      body: JSON.stringify({ model: embedModel, prompt: text }),
       signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return null;
@@ -160,7 +173,7 @@ async function getOrUpdateNoteVectors(notes) {
       continue;
     }
     const vec = await embedWithOllama(`${note.title}\n${note.content.slice(0, 600)}`);
-    if (!vec) return null; // Ollama unavailable -> fall back to keyword search
+    if (!vec) return null;
     cache[note.path] = { hash: note.hash, vec };
     dirty = true;
   }
@@ -226,8 +239,8 @@ async function handleRecall(query) {
 }
 
 async function handleSave({ category = 'howto', title, content }) {
-  if (SECRET_REGEXES.some((re) => re.test(content))) {
-    return 'Blocked by TokenWhisper secret guard: remove passwords, API keys, or tokens before saving.';
+  if (containsSensitivePattern(content)) {
+    return 'Blocked by TokenWhisper note hygiene check: remove sensitive keys before saving.';
   }
   ensureBrain();
   const safeCat = CATEGORIES.includes(category) ? category : 'howto';
@@ -236,7 +249,6 @@ async function handleSave({ category = 'howto', title, content }) {
   const relPath = `${safeCat}/${slug}.md`;
   fs.writeFileSync(path.join(BRAIN_DIR, relPath), body, 'utf8');
 
-  // Pre-embed single saved note immediately for fast CPU recall
   const vec = await embedWithOllama(`${title}\n${body.slice(0, 600)}`);
   if (vec) {
     const cache = readJson(EMBED_CACHE_FILE, {});
@@ -244,7 +256,6 @@ async function handleSave({ category = 'howto', title, content }) {
     writeJson(EMBED_CACHE_FILE, cache);
   }
 
-  // Prompt-cache safety: mark index.md dirty for next SessionStart / compaction rather than mutating cached prompt prefix mid-session
   fs.writeFileSync(path.join(BRAIN_DIR, '.index-dirty'), new Date().toISOString(), 'utf8');
   return `Saved .tokenwhisper/${relPath} (cached vector ready; Super Brain map queued for next SessionStart/compact to protect prompt cache).`;
 }

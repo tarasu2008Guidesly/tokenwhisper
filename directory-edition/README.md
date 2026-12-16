@@ -36,6 +36,17 @@ share one memory with your team.
 
 Start with `/tokenwhisper:brief` in a repository.
 
+## In chat
+
+claude.ai and the mobile apps have no repository, and nothing written during a conversation
+survives it, so there is nowhere to keep notes. TokenWhisper still recalls from notes you
+supply: add your `.tokenwhisper/` notes or `index.md` to a Claude Project's knowledge, or
+attach them to the conversation, and the recall workflow runs against those. When you save,
+it hands you the note as Markdown with the path it belongs at, for you to commit yourself.
+
+Nothing is uploaded anywhere and no account is involved. The full automation - session
+loading, the log firewall, vector search - needs Claude Code or Cowork.
+
 ## Full edition
 
 A version with a local MCP server, Ollama vector search, session hooks and an automatic log

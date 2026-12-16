@@ -4,6 +4,27 @@ TokenWhisper helps Claude avoid repeatedly re-reading large repository files and
 
 Built by [Whisper Studio](https://whisperstudio.pro).
 
+## Install
+
+```bash
+/plugin install tokenwhisper --marketplace tarasu2008Guidesly/tokenwhisper
+```
+
+Or from your shell:
+
+```bash
+claude plugin marketplace add tarasu2008Guidesly/tokenwhisper
+claude plugin install tokenwhisper@whisperstudio
+```
+
+Optional, for vector search and log condensing:
+
+```bash
+ollama pull nomic-embed-text
+```
+
+Without Ollama it falls back to keyword search.
+
 ## What Is Included
 
 ### Skills

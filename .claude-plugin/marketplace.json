@@ -1,0 +1,12 @@
+{
+  "name": "whisperstudio",
+  "description": "Whisper Studio plugins for QA and Claude Code productivity.",
+  "owner": { "name": "Whisper Studio", "email": "tarasu2008@gmail.com", "url": "https://whisperstudio.pro" },
+  "plugins": [
+    {
+      "name": "tokenwhisper",
+      "source": "./",
+      "description": "Local project memory that cuts token use, with a log firewall and a savings counter."
+    }
+  ]
+}

@@ -7,11 +7,11 @@
     "node": ">=18.0.0"
   },
   "bin": {
-    "tokenwhisper": "./bin/cli.mjs"
+    "tokenwhisper": "./cli/cli.mjs"
   },
   "scripts": {
     "start": "node ./mcp-server.mjs",
-    "bench": "node ./bin/bench.mjs"
+    "bench": "node ./cli/bench.mjs"
   },
   "repository": {
     "type": "git",

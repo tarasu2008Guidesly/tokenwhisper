@@ -1,0 +1,16 @@
+{
+  "name": "tokenwhisper",
+  "displayName": "TokenWhisper",
+  "version": "0.3.0",
+  "description": "Local project memory that cuts token use: Claude recalls a saved note instead of re-reading files, and verbose logs are condensed before they reach the conversation.",
+  "author": {
+    "name": "Whisper Studio",
+    "email": "tarasu2008@gmail.com",
+    "url": "https://whisperstudio.pro"
+  },
+  "homepage": "https://whisperstudio.pro",
+  "repository": "https://github.com/tarasu2008Guidesly/tokenwhisper",
+  "license": "MIT",
+  "keywords": ["memory", "tokens", "cost", "notes", "ollama", "local-first"],
+  "icon": "./.claude-plugin/icon.png"
+}
